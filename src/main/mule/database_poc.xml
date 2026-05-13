@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:api-gateway="http://www.mulesoft.org/schema/mule/api-gateway" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/api-gateway http://www.mulesoft.org/schema/mule/api-gateway/current/mule-api-gateway.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="2550f1d2-4813-4fa9-9b8a-9d318ad7fb52" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="Database_Config" doc:name="Database Config" doc:id="2bab54fe-423b-49d4-953c-8aa245e87528" >
+		<db:my-sql-connection host="iltdb.learn.mulesoft.com" port="3306" user="mule" password="mule" database="training" />
+	</db:config>
+	<api-gateway:autodiscovery apiId="20902444" ignoreBasePath="true" doc:name="API Autodiscovery" doc:id="e964c874-2bb4-4daa-8e58-ebedf6744402" flowRef="database_pocFlow" />
+	<flow name="database_pocFlow" doc:id="002cbc55-1962-419f-97b1-84ac9ea7ef80" >
+		<http:listener doc:name="Listener" doc:id="96f118e5-87db-4a9a-b992-071fad992b30" config-ref="HTTP_Listener_config" path="/database"/>
+		<logger level="INFO" doc:name="start Logger" doc:id="dfa2533b-d9c0-4072-b40c-b007a9d35977" message="database to get data  start"/>
+		<db:select doc:name="Select" doc:id="c935095f-5f66-4429-accc-7cb3fe0b50ab" config-ref="Database_Config">
+			<db:sql ><![CDATA[select * from accounts]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="68191bc7-df69-435c-a7ec-b3648213e91b" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="kjhugyf" ><![CDATA[%dw 2.0
+output application/java
+---
+{
+}]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="End Logger" doc:id="2c07c66d-ca15-4b54-a016-7bb428e75569" message="Database data ended"/>
+	</flow>
+</mule>
